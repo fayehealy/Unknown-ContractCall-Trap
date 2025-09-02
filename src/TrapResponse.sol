@@ -5,7 +5,6 @@ contract TrapResponse {
     
     struct TrapAlert {
         string alertType;
-        address monitoredWallet;
         bytes4 unknownSelector;
         bytes suspiciousCalldata;
         uint256 timestamp;
@@ -15,7 +14,6 @@ contract TrapResponse {
     
     event TrapTriggered(
         string alertType,
-        address indexed monitoredWallet,
         bytes4 indexed unknownSelector,
         bytes suspiciousCalldata,
         uint256 timestamp
@@ -25,20 +23,19 @@ contract TrapResponse {
     
     function receiveResponse(bytes memory response) external {
         if (response.length > 0) {
-            (string memory alertType, address wallet, bytes4 selector, bytes memory callData, uint256 timestamp) = 
-                abi.decode(response, (string, address, bytes4, bytes, uint256));
+            (string memory alertType, bytes4 selector, bytes memory callData, uint256 timestamp) = 
+                abi.decode(response, (string, bytes4, bytes, uint256));
             
             uint256 actualTimestamp = timestamp == 0 ? block.timestamp : timestamp;
             
             alerts.push(TrapAlert({
                 alertType: alertType,
-                monitoredWallet: wallet,
                 unknownSelector: selector,
                 suspiciousCalldata: callData,
                 timestamp: actualTimestamp
             }));
             
-            emit TrapTriggered(alertType, wallet, selector, callData, actualTimestamp);
+            emit TrapTriggered(alertType, selector, callData, actualTimestamp);
         }
     }
     
